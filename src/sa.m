@@ -280,7 +280,10 @@ static int scripting_addition_perform_validation(void)
 
     if (string_equals(version, OSAX_VERSION)) {
         uint32_t required_attrib = OSAX_ATTRIB_ALL;
-        if (workspace_is_macos_goldengate()) {
+        // --load-sa runs before workspace_event_handler_begin initializes the
+        // daemon's cached OS flags. Query the OS directly in this CLI path.
+        NSOperatingSystemVersion os_version = [[NSProcessInfo processInfo] operatingSystemVersion];
+        if (os_version.majorVersion == 27) {
             // These Dock targets no longer resolve on macOS 27.2. Window focus
             // uses Accessibility; moving spaces remains unavailable in this payload.
             required_attrib &= ~(OSAX_ATTRIB_SET_WINDOW | OSAX_ATTRIB_DPPM | OSAX_ATTRIB_MOV_SPACE);
