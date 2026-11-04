@@ -70,9 +70,10 @@ bool space_manager_query_spaces_for_displays(FILE *rsp, uint64_t flags)
     TIME_FUNCTION;
 
     int display_count;
-    uint32_t *display_list = display_manager_active_display_list(&display_count);
+    uint32_t *display_list = display_manager_query_display_list(&display_count);
     if (!display_list) return false;
 
+    bool did_output = false;
     fprintf(rsp, "[");
     for (int i = 0; i < display_count; ++i) {
         int space_count;
@@ -83,13 +84,13 @@ bool space_manager_query_spaces_for_displays(FILE *rsp, uint64_t flags)
             struct view *view = space_manager_query_view(&g_space_manager, space_list[j]);
             if (!view) continue;
 
+            if (did_output) fprintf(rsp, ",");
             view_serialize(rsp, view, flags);
-            if (j < space_count - 1) fprintf(rsp, ",");
+            did_output = true;
         }
 
-        fprintf(rsp, "%c", i < display_count - 1 ? ',' : ']');
     }
-    fprintf(rsp, "\n");
+    fprintf(rsp, "]\n");
 
     return true;
 }
